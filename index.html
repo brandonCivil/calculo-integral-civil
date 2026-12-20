@@ -734,7 +734,9 @@ document.addEventListener("DOMContentLoaded", function () {
       if (vars(U.tree).size) return { ok: false, err: 'Aquí se espera un número (sin variables).' };
       let a; try { a = U.f({}); } catch (e) { return { ok: false, err: e.message }; }
       const b = E.f({});
-      return { ok: close(a, b, opts.tol || 1e-4), val: a };
+      // acepta el valor exacto o el resultado redondeado a dos decimales (|b| >= 0.5)
+      const ok = close(a, b, opts.tol || 1e-4) || (isFinite(b) && Math.abs(b) >= 0.5 && Math.abs(a - b) <= 0.00501);
+      return { ok, val: a };
     }
     if (uv.length) return { ok: false, err: 'La única variable debe ser ' + v + (mode === 'anti' ? ' (y la constante C).' : '.') };
     if (mode === 'anti' && opts.needC !== false && !vars(U.tree).has('c')) {
